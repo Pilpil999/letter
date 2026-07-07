@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For Joon</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  :root{
+    --cream: #FBF3EC;
+    --blush: #F0D9DE;
+    --rose: #C97B84;
+    --plum: #3D2833;
+    --gold: #B8873B;
+    --paper: #FFFDF8;
+  }
+
+  *{ box-sizing:border-box; }
+
+  html, body{
+    margin:0;
+    height:100%;
+    background: radial-gradient(ellipse at top, #fdf6ef 0%, var(--cream) 55%, var(--blush) 100%);
+    font-family: 'EB Garamond', Georgia, serif;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+  }
+
+  .stage{
+    position:relative;
+    width:340px;
+    height:420px;
+    perspective: 1400px;
+  }
+
+  .hint{
+    position:absolute;
+    top:-52px;
+    left:0;
+    right:0;
+    text-align:center;
+    color: var(--rose);
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    font-size:12px;
+    font-family: Georgia, serif;
+    opacity:0.85;
+    animation: float 2.6s ease-in-out infinite;
+  }
+
+  @keyframes float{
+    0%, 100%{ transform: translateY(0); }
+    50%{ transform: translateY(-6px); }
+  }
+
+  /* ---------- ENVELOPE ---------- */
+  .envelope{
+    position:absolute;
+    bottom: 30px;
+    left:50%;
+    transform: translateX(-50%);
+    width:300px;
+    height:190px;
+    cursor:pointer;
+  }
+
+  .env-back{
+    position:absolute;
+    inset:0;
+    background: linear-gradient(160deg, #e8c3c8, var(--rose) 70%);
+    border-radius:6px;
+    box-shadow: 0 18px 34px rgba(61,40,51,0.25);
+  }
+
+  .env-pocket{
+    position:absolute;
+    left:0; right:0; bottom:0;
+    height:100%;
+    background: var(--rose);
+    clip-path: polygon(0 0, 50% 46%, 100% 0, 100% 100%, 0 100%);
+    border-radius: 0 0 6px 6px;
+    z-index:3;
+  }
+
+  .env-flap{
+    position:absolute;
+    top:0; left:0; right:0;
+    height:100px;
+    background: linear-gradient(200deg, #d98c96, var(--rose) 80%);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top center;
+    transform-style: preserve-3d;
+    transition: transform 0.9s cubic-bezier(.6,.1,.35,1);
+    z-index:5;
+    border-radius: 6px 6px 0 0;
+  }
+
+  .stage.open .env-flap{
+    transform: rotateX(180deg);
+    z-index:1;
+  }
+
+  .seal{
+    position:absolute;
+    top:78px;
+    left:50%;
+    transform: translate(-50%, -50%);
+    width:46px;
+    height:46px;
+    border-radius:50%;
+    background: radial-gradient(circle at 35% 30%, #d3a34f, var(--gold) 65%, #8f6421 100%);
+    box-shadow: 0 3px 6px rgba(0,0,0,0.35), inset 0 0 4px rgba(255,255,255,0.4);
+    z-index:6;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition: transform 0.5s ease, opacity 0.4s ease;
+  }
+
+  .seal::after{
+    content:"♥";
+    color: #6b4718;
+    font-size:18px;
+  }
+
+  .stage.open .seal{
+    transform: translate(-50%, -50%) scale(0.4) rotate(25deg);
+    opacity:0;
+  }
+
+  /* ---------- LETTER ---------- */
+  .letter{
+    position:absolute;
+    left:50%;
+    bottom: 40px;
+    width:264px;
+    min-height:170px;
+    transform: translate(-50%, 0);
+    background: var(--paper);
+    border-radius:3px;
+    box-shadow: 0 8px 24px rgba(61,40,51,0.2);
+    z-index:2;
+    padding: 26px 22px;
+    transition: transform 1s cubic-bezier(.2,.8,.2,1), box-shadow 0.6s ease;
+    cursor:pointer;
+    background-image:
+      linear-gradient(var(--blush) 1px, transparent 1px);
+    background-size: 100% 28px;
+    background-position: 0 54px;
+  }
+
+  .letter-message{
+    opacity:0;
+    transition: opacity 0.6s ease 0.4s;
+    color: var(--plum);
+  }
+
+  .letter-greeting{
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-size: 22px;
+    color: var(--rose);
+    margin: 0 0 14px 0;
+  }
+
+  .letter-body{
+    font-size: 19px;
+    line-height: 1.6;
+    margin:0;
+  }
+
+  .letter-signoff{
+    margin-top:18px;
+    font-size:14px;
+    color: var(--rose);
+    text-align:right;
+    font-style: italic;
+  }
+
+  /* closed state: letter tucked mostly inside envelope */
+  .stage:not(.open) .letter{
+    transform: translate(-50%, 130px) scale(0.92);
+    box-shadow: none;
+  }
+
+  /* open, not yet unfolded: letter peeks up out of envelope */
+  .stage.open .letter{
+    transform: translate(-50%, -70px) scale(1);
+  }
+
+  .stage.open.unfolded .letter{
+    transform: translate(-50%, -130px) scale(1.04);
+    box-shadow: 0 22px 40px rgba(61,40,51,0.3);
+  }
+
+  .stage.open.unfolded .letter-message{
+    opacity:1;
+  }
+
+  .stage.open.unfolded .letter-hint{
+    display:none;
+  }
+
+  .letter-hint{
+    font-size:13px;
+    color:#c7a6ac;
+    text-align:center;
+    letter-spacing:0.08em;
+  }
+
+  .stage:not(.open) .letter-hint,
+  .stage:not(.open) .letter-message{
+    display:none;
+  }
+
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+  <div class="hint" id="hint">tap the envelope</div>
+
+  <div class="letter" id="letter">
+    <p class="letter-hint" id="letterHint">tap to read</p>
+    <div class="letter-message">
+      <p class="letter-greeting">Hi Joon,</p>
+      <p class="letter-body">i wrote a short poem about you,
+        You're one of a kind
+        like a quiet star that never asks to be noticed,
+        yet somehow makes the night brighter.
+        I'm grateful our paths crossed,
+        and even more grateful that you're you.
+      </p>
+      <p class="letter-signoff">— Kelishgan!</p>
+    </div>
+  </div>
+
+  <div class="envelope" id="envelope">
+    <div class="env-back"></div>
+    <div class="env-pocket"></div>
+    <div class="seal"></div>
+    <div class="env-flap"></div>
+  </div>
+</div>
+
+<script>
+  const stage = document.getElementById('stage');
+  const envelope = document.getElementById('envelope');
+  const letter = document.getElementById('letter');
+  const hint = document.getElementById('hint');
+
+  envelope.addEventListener('click', () => {
+    if(!stage.classList.contains('open')){
+      stage.classList.add('open');
+      hint.textContent = 'tap the letter';
+    }
+  });
+
+  letter.addEventListener('click', () => {
+    if(stage.classList.contains('open')){
+      stage.classList.toggle('unfolded');
+      hint.style.opacity = stage.classList.contains('unfolded') ? '0' : '0.85';
+    }
+  });
+</script>
+
+</body>
+</html>
